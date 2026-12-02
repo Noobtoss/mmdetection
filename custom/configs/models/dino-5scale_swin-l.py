@@ -42,5 +42,5 @@ model = dict(
 )
 
 train_dataloader = dict(
-    batch_size = 2 # 4
+    batch_size = 1 # 2 # 4
 )
