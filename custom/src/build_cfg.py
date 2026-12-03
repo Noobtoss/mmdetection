@@ -15,7 +15,8 @@ VALUE_MAPPING = {}
 def tag(cfg):
     cfg.run_name = cfg.run_name  # Matches W&B since opts does not override run_name.
     cfg.model_name = Path(cfg.model_cfg).stem
-    cfg.dataset_name = Path(cfg.data_cfg).stem
+    # cfg.dataset_name = Path(cfg.data_cfg).stem
+    cfg.dataset_name = Path(cfg.ann_file_train).parent.name
     cfg.epochs = cfg.max_epochs
 
 
