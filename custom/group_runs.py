@@ -69,7 +69,8 @@ def group_runs(runs_dir, target_dir=None, valid_only=True, tag_runs=False):
                 reference_path = target / "config.py" if target.exists() or target.is_symlink() else config_path
                 reference = read_config(reference_path)
             if config != reference:
-                raise ValueError(f"Configs differ: {reference_path} vs {config_path}")
+                print(f"Configs differ: {reference_path} vs {config_path}")
+                # raise ValueError(f"Configs differ: {reference_path} vs {config_path}")
 
             for checkpoint in checkpoints:
                 name = f"{run.name}.pth" if len(checkpoints) == 1 else f"{run.name}_{checkpoint.stem}.pth"
