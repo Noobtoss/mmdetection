@@ -15,8 +15,8 @@ from mmengine.config import Config
 IGNORED_FIELDS = {"seed", "run_name", "work_dir", "opts"}
 
 
-def read_config(config_path):
-    config = Config.fromfile(config_path, import_custom_modules=False).to_dict()
+def read_config(config_file):
+    config = Config.fromfile(config_file, import_custom_modules=False).to_dict()
     for field in IGNORED_FIELDS:
         config.pop(field, None)
     (config.get("randomness") or {}).pop("seed", None)
@@ -52,12 +52,12 @@ def group_runs(runs_dir, target_dir=None, valid_only=True, tag_runs=False):
         reference = None
         moves = {}
         for run in runs:
-            config_path = run / "config.py"
+            config_file = run / "config.py"
             checkpoints = sorted(path for path in run.rglob("*.pth") if path.is_file())
-            if not config_path.is_file() or not checkpoints:
+            if not config_file.is_file() or not checkpoints:
                 print(f"Warning: skipping {run}: missing config.py or .pth checkpoints")
                 continue
-            config = read_config(config_path)
+            config = read_config(config_file)
             if reference is None:
                 if tag_runs:
                     model_name = str(config.get("model_name", "")).lower()
@@ -66,11 +66,11 @@ def group_runs(runs_dir, target_dir=None, valid_only=True, tag_runs=False):
                         target = target_dir / match[0] / group
                     else:
                         print(f"Warning: leaving {target} untagged: unsupported model_name: {model_name}")
-                reference_path = target / "config.py" if target.exists() or target.is_symlink() else config_path
-                reference = read_config(reference_path)
+                reference_file = target / "config.py" if target.exists() or target.is_symlink() else config_file
+                reference = read_config(reference_file)
             if config != reference:
-                print(f"Configs differ: {reference_path} vs {config_path}")
-                # raise ValueError(f"Configs differ: {reference_path} vs {config_path}")
+                print(f"Configs differ: {reference_file} vs {config_file}")
+                # raise ValueError(f"Configs differ: {reference_file} vs {config_file}")
 
             for checkpoint in checkpoints:
                 name = f"{run.name}.pth" if len(checkpoints) == 1 else f"{run.name}_{checkpoint.stem}.pth"
@@ -82,7 +82,7 @@ def group_runs(runs_dir, target_dir=None, valid_only=True, tag_runs=False):
             if all(checkpoint in moves.values() for checkpoint in checkpoints):
                 completed.append(run)
         if moves:
-            plans.append((target, {"config.py": reference_path, **moves}))
+            plans.append((target, {"config.py": reference_file, **moves}))
 
     for target, moves in plans:
         print(f"Organizing into {target}")
