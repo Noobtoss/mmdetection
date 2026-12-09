@@ -4,13 +4,17 @@ from pathlib import Path
 import sys
 from argparse import Namespace
 
-from src.coreml.build_model import build_model
-from src.coreml.coreml_converter import coreml_converter
+from mmdeploy.apis import torch2torchscript
+from mmdeploy.apis.utils import to_backend
 
+sys.path.insert(0, str(Path(__file__).resolve().parent / 'src'))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from src.coreml.coreml_deploy_config import coreml_deploy_config
+from src.coreml.coreml_model import build_model
+
 DEFAULT_ARGS = Namespace(
-    exp_dir="07Demo",
+    exp_dir="../results/faster-rcnn/07Demo",
     opts=[]
 )
 
@@ -43,9 +47,20 @@ def main():
         args = DEFAULT_ARGS
 
     resolve_exp(args)
-    mmdet_model = build_model(args)
-    model = coreml_converter(mmdet_model)
-    model.save(str(Path(args.ckpt).with_suffix('.mlpackage')))
+    root = Path(__file__).resolve().parents[1]
+    ckpt = Path(args.ckpt)
+    deploy_cfg = coreml_deploy_config()
+
+    torch2torchscript(
+        str(root / 'demo/demo.jpg'), str(ckpt.parent), ckpt.with_suffix('.pt').name,
+        deploy_cfg, args.cfg_file, str(ckpt), device='cpu')
+    models = to_backend(
+        'coreml', [str(ckpt.with_suffix('.pt'))], work_dir=str(ckpt.parent),
+        deploy_cfg=deploy_cfg, device='cpu')
+    model = build_model(models[0], args.cfg_file)
+    output = ckpt.with_suffix('.mlpackage')
+    model.save(str(output))
+    ckpt.with_suffix('.pt').unlink()
 
 
 if __name__ == '__main__':
