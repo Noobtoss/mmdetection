@@ -3,21 +3,18 @@ import json
 import coremltools as ct
 import numpy as np
 import torch
-import torch.nn.functional as F
 from mmengine.config import Config
 
 
 class CoreMLModel(torch.nn.Module):
-    def __init__(self, cfg, size):
+    def __init__(self, cfg):
         super().__init__()
         preprocessor = cfg.model.data_preprocessor
-        self.size = size
         self.reverse_channels = not preprocessor.get('bgr_to_rgb', False)
         self.register_buffer('mean', torch.tensor(preprocessor.get('mean', [0., 0., 0.])).reshape(1, 3, 1, 1))
         self.register_buffer('std', torch.tensor(preprocessor.get('std', [1., 1., 1.])).reshape(1, 3, 1, 1))
 
     def forward(self, image):
-        image = F.interpolate(image, size=self.size, mode='bilinear', align_corners=False)
         if self.reverse_channels:
             image = image[:, [2, 1, 0]]
         return (image - self.mean) / self.std
@@ -48,11 +45,12 @@ def _convert(module, examples, inputs, outputs):
 
 
 def _nms(decoder, names):
-    classes = decoder.get_spec().description.output[0].type.multiArrayType.shape[-1]
+    decoder_spec = decoder.get_spec()
+    classes = decoder_spec.description.output[0].type.multiArrayType.shape[-1]
     names = names + [str(index) for index in range(len(names), classes)]
     spec = ct.proto.Model_pb2.Model()
-    spec.specificationVersion = decoder.get_spec().specificationVersion
-    for source, name, columns in zip(decoder.get_spec().description.output,
+    spec.specificationVersion = decoder_spec.specificationVersion
+    for source, name, columns in zip(decoder_spec.description.output,
                                      ('confidence', 'coordinates'), (len(names), 4)):
         spec.description.input.add().CopyFrom(source)
         output = spec.description.output.add()
@@ -61,10 +59,8 @@ def _nms(decoder, names):
         array = output.type.multiArrayType
         del array.shape[:]
         del array.shapeRange.sizeRanges[:]
-        rows = array.shapeRange.sizeRanges.add()
-        rows.lowerBound, rows.upperBound = 0, -1
-        width = array.shapeRange.sizeRanges.add()
-        width.lowerBound = width.upperBound = columns
+        array.shapeRange.sizeRanges.add(lowerBound=0, upperBound=-1)
+        array.shapeRange.sizeRanges.add(lowerBound=columns, upperBound=columns)
     for name in ('iouThreshold', 'confidenceThreshold'):
         feature = spec.description.input.add()
         feature.name = name
@@ -76,7 +72,8 @@ def _nms(decoder, names):
     nms.coordinatesOutputFeatureName = 'coordinates'
     nms.iouThresholdInputFeatureName = 'iouThreshold'
     nms.confidenceThresholdInputFeatureName = 'confidenceThreshold'
-    nms.iouThreshold, nms.confidenceThreshold = 0.5, 0.4
+    nms.iouThreshold = 0.5
+    nms.confidenceThreshold = 0.4
     nms.pickTop.perClass = True
     nms.stringClassLabels.vector.extend(names)
     return ct.models.MLModel(spec, skip_model_load=True)
@@ -94,9 +91,9 @@ def build_model(model_path, cfg_file):
     dets_shape = tuple(outputs['dets'].type.multiArrayType.shape)
     labels_shape = tuple(outputs['labels'].type.multiArrayType.shape)
 
-    image = torch.zeros(1, 3, 1280, 1280)
+    image = torch.zeros(1, 3, height, width)
     preprocess = _convert(
-        CoreMLModel(cfg, (height, width)), image,
+        CoreMLModel(cfg), image,
         [ct.ImageType(name='image', shape=image.shape, color_layout=ct.colorlayout.RGB)],
         [ct.TensorType(name=network_input.name)])
     decoder = _convert(
@@ -110,7 +107,7 @@ def build_model(model_path, cfg_file):
     pipeline.short_description = f'{cfg.model.type} object detector'
     pipeline.user_defined_metadata['classes'] = json.dumps(names)
     pipeline.user_defined_metadata['names'] = str(dict(enumerate(names)))
-    pipeline.input_description['image'] = 'RGB image, 1280 x 1280'
+    pipeline.input_description['image'] = f'RGB image, {width} x {height}'
     pipeline.input_description['iouThreshold'] = 'Optional IoU threshold (default 0.5); MMDeploy internal NMS also applies'
     pipeline.input_description['confidenceThreshold'] = 'Optional confidence threshold (default 0.4)'
     pipeline.output_description['confidence'] = 'Boxes x class confidence'

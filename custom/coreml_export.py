@@ -14,7 +14,7 @@ from src.coreml.coreml_deploy_config import coreml_deploy_config
 from src.coreml.coreml_model import build_model
 
 DEFAULT_ARGS = Namespace(
-    exp_dir="../results/faster-rcnn/07Demo",
+    exp_dir="../results/dino/07Demo_dino",
     opts=[]
 )
 
@@ -55,7 +55,7 @@ def main():
         str(root / 'demo/demo.jpg'), str(ckpt.parent), ckpt.with_suffix('.pt').name,
         deploy_cfg, args.cfg_file, str(ckpt), device='cpu')
     models = to_backend(
-        'coreml', [str(ckpt.with_suffix('.pt'))], work_dir=str(ckpt.parent),
+        'coreml', [str(ckpt.parent / ckpt.with_suffix('.pt').name)], work_dir=str(ckpt.parent),
         deploy_cfg=deploy_cfg, device='cpu')
     model = build_model(models[0], args.cfg_file)
     output = ckpt.with_suffix('.mlpackage')
