@@ -1,6 +1,6 @@
 #!/bin/bash
 #SBATCH --job-name=mmdetection # Kurzname des Jobs
-#SBATCH --array=1-4%3
+#SBATCH --array=1-4%4
 #SBATCH --output=logs/%A_%a.out
 #SBATCH --partition=p6           # p4
 #SBATCH --qos=gpuultimate
