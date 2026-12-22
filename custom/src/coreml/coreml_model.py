@@ -5,6 +5,8 @@ import numpy as np
 import torch
 from mmengine.config import Config
 
+from .coreml_nms import coreml_nms
+
 
 class CoreMLModel(torch.nn.Module):
     def __init__(self, cfg):
@@ -35,7 +37,7 @@ class DetectionOutput(torch.nn.Module):
         return confidence, coordinates / self.normalize
 
 
-def _convert(module, examples, inputs, outputs):
+def convert(module, examples, inputs, outputs):
     with torch.no_grad():
         traced = torch.jit.trace(module.eval(), examples)
     return ct.convert(
@@ -44,43 +46,8 @@ def _convert(module, examples, inputs, outputs):
         skip_model_load=True)
 
 
-def _nms(decoder, names):
-    decoder_spec = decoder.get_spec()
-    classes = decoder_spec.description.output[0].type.multiArrayType.shape[-1]
-    names = names + [str(index) for index in range(len(names), classes)]
-    spec = ct.proto.Model_pb2.Model()
-    spec.specificationVersion = decoder_spec.specificationVersion
-    for source, name, columns in zip(decoder_spec.description.output,
-                                     ('confidence', 'coordinates'), (len(names), 4)):
-        spec.description.input.add().CopyFrom(source)
-        output = spec.description.output.add()
-        output.CopyFrom(source)
-        output.name = name
-        array = output.type.multiArrayType
-        del array.shape[:]
-        del array.shapeRange.sizeRanges[:]
-        array.shapeRange.sizeRanges.add(lowerBound=0, upperBound=-1)
-        array.shapeRange.sizeRanges.add(lowerBound=columns, upperBound=columns)
-    for name in ('iouThreshold', 'confidenceThreshold'):
-        feature = spec.description.input.add()
-        feature.name = name
-        feature.type.doubleType.SetInParent()
-    nms = spec.nonMaximumSuppression
-    nms.confidenceInputFeatureName = spec.description.input[0].name
-    nms.coordinatesInputFeatureName = spec.description.input[1].name
-    nms.confidenceOutputFeatureName = 'confidence'
-    nms.coordinatesOutputFeatureName = 'coordinates'
-    nms.iouThresholdInputFeatureName = 'iouThreshold'
-    nms.confidenceThresholdInputFeatureName = 'confidenceThreshold'
-    nms.iouThreshold = 0.5
-    nms.confidenceThreshold = 0.4
-    nms.pickTop.perClass = True
-    nms.stringClassLabels.vector.extend(names)
-    return ct.models.MLModel(spec, skip_model_load=True)
-
-
-def build_model(model_path, cfg_file):
-    """Package the retained MMDeploy detections; its internal NMS still applies."""
+def build_model(model_path, cfg_file, score_thresh=0.4, nms_thresh=1.0):
+    """Add image input and adapter outputs; keep internal detector NMS unchanged."""
     cfg = Config.fromfile(cfg_file)
     names = list(cfg.metainfo.classes)
     detector = ct.models.MLModel(str(model_path), skip_model_load=True)
@@ -92,24 +59,25 @@ def build_model(model_path, cfg_file):
     labels_shape = tuple(outputs['labels'].type.multiArrayType.shape)
 
     image = torch.zeros(1, 3, height, width)
-    preprocess = _convert(
+    preprocess = convert(
         CoreMLModel(cfg), image,
         [ct.ImageType(name='image', shape=image.shape, color_layout=ct.colorlayout.RGB)],
         [ct.TensorType(name=network_input.name)])
-    decoder = _convert(
+    decoder = convert(
         DetectionOutput(len(names), height, width),
         (torch.zeros(dets_shape), torch.zeros(labels_shape, dtype=torch.int32)),
         [ct.TensorType(name='dets', shape=dets_shape),
          ct.TensorType(name='labels', shape=labels_shape, dtype=np.int32)],
         [ct.TensorType(name='raw_confidence'), ct.TensorType(name='raw_coordinates')])
-    pipeline = ct.utils.make_pipeline(preprocess, detector, decoder, _nms(decoder, names),
+    pipeline = ct.utils.make_pipeline(preprocess, detector, decoder,
+                                      coreml_nms(decoder, names, score_thresh, nms_thresh),
                                       compute_units=ct.ComputeUnit.ALL)
     pipeline.short_description = f'{cfg.model.type} object detector'
     pipeline.user_defined_metadata['classes'] = json.dumps(names)
     pipeline.user_defined_metadata['names'] = str(dict(enumerate(names)))
     pipeline.input_description['image'] = f'RGB image, {width} x {height}'
-    pipeline.input_description['iouThreshold'] = 'Optional IoU threshold (default 0.5); MMDeploy internal NMS also applies'
-    pipeline.input_description['confidenceThreshold'] = 'Optional confidence threshold (default 0.4)'
+    pipeline.input_description['iouThreshold'] = f'Optional IoU threshold (default {nms_thresh}); MMDeploy internal NMS also applies'
+    pipeline.input_description['confidenceThreshold'] = f'Optional confidence threshold (default {score_thresh})'
     pipeline.output_description['confidence'] = 'Boxes x class confidence'
     pipeline.output_description['coordinates'] = 'Normalized [center_x, center_y, width, height]'
     return pipeline
