@@ -14,7 +14,10 @@ from src.coreml.coreml_deploy_config import coreml_deploy_config
 from src.coreml.coreml_model import build_model
 
 DEFAULT_ARGS = Namespace(
-    exp_dir="../results/dino/07Demo_dino",
+    exp_dir="../results/faster-rcnn/07Demo",
+    # exp_dir="../results/detr/07Demo_detr",
+    # exp_dir="../results/deformable-detr/07Demo_defdetr",
+    # exp_dir="../results/dino/07Demo_dino",
     opts=[]
 )
 
@@ -58,8 +61,7 @@ def main():
         'coreml', [str(ckpt.parent / ckpt.with_suffix('.pt').name)], work_dir=str(ckpt.parent),
         deploy_cfg=deploy_cfg, device='cpu')
     model = build_model(models[0], args.cfg_file)
-    output = ckpt.with_suffix('.mlpackage')
-    model.save(str(output))
+    model.save(str(ckpt.with_suffix('.mlpackage')))
     ckpt.with_suffix('.pt').unlink()
 
 
