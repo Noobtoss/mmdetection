@@ -2,7 +2,7 @@
   "04": {
     "model_cfg": "custom/configs/models/faster-rcnn/faster-rcnn.py",
     "ckpt": "checkpoints/faster_rcnn_r50_fpn_mstrain_3x_coco_20210524_110822-e10bd31c.pth",
-    "data_cfg": "custom/configs/datasets/base.py",
+    "data_cfg": "custom/configs/dataset.py",
     "data_dir": "../../data_hub/datasets",
     "train_ann": "experiments/04/annotation_train.json",
     "val_ann": "experiments/04/annotation_val.json",
@@ -11,7 +11,7 @@
   "04_scl_02_head_m": {
     "model_cfg": "custom/configs/models/faster-rcnn/faster-rcnn_r50_fpn.py",
     "ckpt": "checkpoints/faster_rcnn_r50_fpn_mstrain_3x_coco_20210524_110822-e10bd31c.pth",
-    "data_cfg": "custom/configs/datasets/base.py",
+    "data_cfg": "custom/configs/dataset.py",
     "data_dir": "../../data_hub/datasets",
     "train_ann": "experiments/04/annotation_train.json",
     "val_ann": "experiments/04/annotation_val.json",
@@ -23,7 +23,7 @@
   "04_detr": {
     "model_cfg": "custom/configs/models/detr/detr.py",
     "ckpt": "checkpoints/detr_r50_8xb2-150e_coco_20221023_153551-436d03e8.pth",
-    "data_cfg": "custom/configs/datasets/base.py",
+    "data_cfg": "custom/configs/dataset.py",
     "data_dir": "../../data_hub/datasets",
     "train_ann": "experiments/04/annotation_train.json",
     "val_ann": "experiments/04/annotation_val.json",
@@ -32,7 +32,7 @@
   "04_detr_scl_02_head_m": {
     "model_cfg": "custom/configs/models/detr/detr_r50.py",
     "ckpt": "checkpoints/detr_r50_8xb2-150e_coco_20221023_153551-436d03e8.pth",
-    "data_cfg": "custom/configs/datasets/base.py",
+    "data_cfg": "custom/configs/dataset.py",
     "data_dir": "../../data_hub/datasets",
     "train_ann": "experiments/04/annotation_train.json",
     "val_ann": "experiments/04/annotation_val.json",
@@ -44,7 +44,7 @@
   "04_defdetr": {
     "model_cfg": "custom/configs/models/deformable-detr/deformable-detr.py",
     "ckpt": "checkpoints/deformable-detr-refine-twostage_r50_16xb2-50e_coco_20221021_184714-acc8a5ff.pth",
-    "data_cfg": "custom/configs/datasets/base.py",
+    "data_cfg": "custom/configs/dataset.py",
     "data_dir": "../../data_hub/datasets",
     "train_ann": "experiments/04/annotation_train.json",
     "val_ann": "experiments/04/annotation_val.json",
@@ -53,7 +53,7 @@
   "04_defdetr_scl_02_head_m": {
     "model_cfg": "custom/configs/models/deformable-detr/deformable-detr-refine-twostage_r50.py",
     "ckpt": "checkpoints/deformable-detr-refine-twostage_r50_16xb2-50e_coco_20221021_184714-acc8a5ff.pth",
-    "data_cfg": "custom/configs/datasets/base.py",
+    "data_cfg": "custom/configs/dataset.py",
     "data_dir": "../../data_hub/datasets",
     "train_ann": "experiments/04/annotation_train.json",
     "val_ann": "experiments/04/annotation_val.json",
@@ -65,7 +65,7 @@
   "04_dino": {
     "model_cfg": "custom/configs/models/dino/dino.py",
     "ckpt": "checkpoints/dino-5scale_swin-l_8xb2-36e_coco-5486e051.pth",
-    "data_cfg": "custom/configs/datasets/base.py",
+    "data_cfg": "custom/configs/dataset.py",
     "data_dir": "../../data_hub/datasets",
     "train_ann": "experiments/04/annotation_train.json",
     "val_ann": "experiments/04/annotation_val.json",
@@ -74,7 +74,7 @@
   "04_scl_02_head_m_dino": {
     "model_cfg": "custom/configs/models/dino/dino-5scale_swin-l.py",
     "ckpt": "checkpoints/dino-5scale_swin-l_8xb2-36e_coco-5486e051.pth",
-    "data_cfg": "custom/configs/datasets/base.py",
+    "data_cfg": "custom/configs/dataset.py",
     "data_dir": "../../data_hub/datasets",
     "train_ann": "experiments/04/annotation_train.json",
     "val_ann": "experiments/04/annotation_val.json",

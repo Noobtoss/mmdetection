@@ -11,7 +11,7 @@ DEFAULT_ARGS = {
     "faster-rcnn": Namespace(
         run_name="unnamed_run",
         work_dir="/Users/noobtoss/code_hub/mmdetection/runs/unnamed_run",
-        data_cfg="../configs/datasets/base.py",
+        data_cfg="../configs/dataset.py",
         model_cfg="../configs/models/faster-rcnn/faster-rcnn_r50_fpn.py",
         mods_cfg="../configs/mods.py",
         data_dir="/Users/noobtoss/code_hub/mmdetection/datasets/05ACCV2026Plus",
@@ -27,7 +27,7 @@ DEFAULT_ARGS = {
     "detr": Namespace(
         run_name="unnamed_run",
         work_dir="/Users/noobtoss/code_hub/mmdetection/runs/unnamed_run",
-        data_cfg="../configs/datasets/base.py",
+        data_cfg="../configs/dataset.py",
         model_cfg="../configs/models/detr/detr_r50.py",
         mods_cfg="../configs/mods.py",
         data_dir="/Users/noobtoss/code_hub/mmdetection/datasets/05ACCV2026Plus",
@@ -39,7 +39,7 @@ DEFAULT_ARGS = {
     "def-detr": Namespace(
         run_name="unnamed_run",
         work_dir="/Users/noobtoss/code_hub/mmdetection/runs/unnamed_run",
-        data_cfg="../configs/datasets/base.py",
+        data_cfg="../configs/dataset.py",
         model_cfg="../configs/models/deformable-detr/deformable-detr-refine-twostage_r50.py",
         mods_cfg="../configs/mods.py",
         data_dir="/Users/noobtoss/code_hub/mmdetection/datasets/05ACCV2026Plus",
@@ -51,7 +51,7 @@ DEFAULT_ARGS = {
     "dino": Namespace(
         run_name="unnamed_run",
         work_dir="/Users/noobtoss/code_hub/mmdetection/runs/unnamed_run",
-        data_cfg="../configs/datasets/base.py",
+        data_cfg="../configs/dataset.py",
         model_cfg="../configs/models/dino/dino-5scale_swin-l.py",
         mods_cfg="../configs/mods.py",
         data_dir="/Users/noobtoss/code_hub/mmdetection/datasets/05ACCV2026Plus",

@@ -2,7 +2,7 @@
   "04_faster-rcnn_r50": {
     "model_cfg": "custom/configs/models/faster-rcnn/faster-rcnn_r50_fpn.py",
     "ckpt": "checkpoints/faster_rcnn_r50_fpn_mstrain_3x_coco_20210524_110822-e10bd31c.pth",
-    "data_cfg": "custom/configs/datasets/base.py",
+    "data_cfg": "custom/configs/dataset.py",
     "data_dir": "../../data_hub/datasets",
     "train_ann": "experiments/04/annotation_train.json",
     "val_ann": "experiments/04/annotation_val.json",
@@ -11,7 +11,7 @@
   "04_faster-rcnn_r101": {
     "model_cfg": "custom/configs/models/faster-rcnn/faster-rcnn_r101_fpn.py",
     "ckpt": "checkpoints/faster_rcnn_r101_fpn_mstrain_3x_coco_20210524_110822-4d4d2ca8.pth",
-    "data_cfg": "custom/configs/datasets/base.py",
+    "data_cfg": "custom/configs/dataset.py",
     "data_dir": "../../data_hub/datasets",
     "train_ann": "experiments/04/annotation_train.json",
     "val_ann": "experiments/04/annotation_val.json",
@@ -20,7 +20,7 @@
   "04_faster-rcnn_x101-32x4d": {
     "model_cfg": "custom/configs/models/faster-rcnn/faster-rcnn_x101-32x4d_fpn.py",
     "ckpt": "checkpoints/faster_rcnn_x101_32x4d_fpn_mstrain_3x_coco_20210524_124151-16b9b260.pth",
-    "data_cfg": "custom/configs/datasets/base.py",
+    "data_cfg": "custom/configs/dataset.py",
     "data_dir": "../../data_hub/datasets",
     "train_ann": "experiments/04/annotation_train.json",
     "val_ann": "experiments/04/annotation_val.json",
@@ -28,7 +28,7 @@
   },
   "04_detr_r18": {
     "model_cfg": "custom/configs/models/detr/detr_r18.py",
-    "data_cfg": "custom/configs/datasets/base.py",
+    "data_cfg": "custom/configs/dataset.py",
     "data_dir": "../../data_hub/datasets",
     "train_ann": "experiments/04/annotation_train.json",
     "val_ann": "experiments/04/annotation_val.json",
@@ -37,7 +37,7 @@
   "04_detr_r50": {
     "model_cfg": "custom/configs/models/detr/detr_r50.py",
     "ckpt": "checkpoints/detr_r50_8xb2-150e_coco_20221023_153551-436d03e8.pth",
-    "data_cfg": "custom/configs/datasets/base.py",
+    "data_cfg": "custom/configs/dataset.py",
     "data_dir": "../../data_hub/datasets",
     "train_ann": "experiments/04/annotation_train.json",
     "val_ann": "experiments/04/annotation_val.json",
@@ -45,7 +45,7 @@
   },
   "04_detr_r101": {
     "model_cfg": "custom/configs/models/detr/detr_r101.py",
-    "data_cfg": "custom/configs/datasets/base.py",
+    "data_cfg": "custom/configs/dataset.py",
     "data_dir": "../../data_hub/datasets",
     "train_ann": "experiments/04/annotation_train.json",
     "val_ann": "experiments/04/annotation_val.json",
@@ -53,7 +53,7 @@
   },
   "04_detr_x101-32x4d": {
     "model_cfg": "custom/configs/models/detr/detr_x101-32x4d.py",
-    "data_cfg": "custom/configs/datasets/base.py",
+    "data_cfg": "custom/configs/dataset.py",
     "data_dir": "../../data_hub/datasets",
     "train_ann": "experiments/04/annotation_train.json",
     "val_ann": "experiments/04/annotation_val.json",
@@ -61,7 +61,7 @@
   },
   "04_deformable-detr_r18": {
     "model_cfg": "custom/configs/models/deformable-detr/deformable-detr-refine-twostage_r18.py",
-    "data_cfg": "custom/configs/datasets/base.py",
+    "data_cfg": "custom/configs/dataset.py",
     "data_dir": "../../data_hub/datasets",
     "train_ann": "experiments/04/annotation_train.json",
     "val_ann": "experiments/04/annotation_val.json",
@@ -70,7 +70,7 @@
   "04_deformable-detr_r50": {
     "model_cfg": "custom/configs/models/deformable-detr/deformable-detr-refine-twostage_r50.py",
     "ckpt": "checkpoints/deformable-detr-refine-twostage_r50_16xb2-50e_coco_20221021_184714-acc8a5ff.pth",
-    "data_cfg": "custom/configs/datasets/base.py",
+    "data_cfg": "custom/configs/dataset.py",
     "data_dir": "../../data_hub/datasets",
     "train_ann": "experiments/04/annotation_train.json",
     "val_ann": "experiments/04/annotation_val.json",
@@ -78,7 +78,7 @@
   },
   "04_deformable-detr_r101": {
     "model_cfg": "custom/configs/models/deformable-detr/deformable-detr-refine-twostage_r101.py",
-    "data_cfg": "custom/configs/datasets/base.py",
+    "data_cfg": "custom/configs/dataset.py",
     "data_dir": "../../data_hub/datasets",
     "train_ann": "experiments/04/annotation_train.json",
     "val_ann": "experiments/04/annotation_val.json",
@@ -86,7 +86,7 @@
   },
   "04_deformable-detr_x101-32x4d": {
     "model_cfg": "custom/configs/models/deformable-detr/deformable-detr-refine-twostage_x101-32x4d.py",
-    "data_cfg": "custom/configs/datasets/base.py",
+    "data_cfg": "custom/configs/dataset.py",
     "data_dir": "../../data_hub/datasets",
     "train_ann": "experiments/04/annotation_train.json",
     "val_ann": "experiments/04/annotation_val.json",
@@ -94,7 +94,7 @@
   },
   "04_dino_swin-t": {
     "model_cfg": "custom/configs/models/dino/dino-5scale_swin-t.py",
-    "data_cfg": "custom/configs/datasets/base.py",
+    "data_cfg": "custom/configs/dataset.py",
     "data_dir": "../../data_hub/datasets",
     "train_ann": "experiments/04/annotation_train.json",
     "val_ann": "experiments/04/annotation_val.json",
@@ -102,7 +102,7 @@
   },
   "04_dino_swin-s": {
     "model_cfg": "custom/configs/models/dino/dino-5scale_swin-s.py",
-    "data_cfg": "custom/configs/datasets/base.py",
+    "data_cfg": "custom/configs/dataset.py",
     "data_dir": "../../data_hub/datasets",
     "train_ann": "experiments/04/annotation_train.json",
     "val_ann": "experiments/04/annotation_val.json",
@@ -110,7 +110,7 @@
   },
   "04_dino_swin-b": {
     "model_cfg": "custom/configs/models/dino/dino-5scale_swin-b.py",
-    "data_cfg": "custom/configs/datasets/base.py",
+    "data_cfg": "custom/configs/dataset.py",
     "data_dir": "../../data_hub/datasets",
     "train_ann": "experiments/04/annotation_train.json",
     "val_ann": "experiments/04/annotation_val.json",
@@ -119,7 +119,7 @@
   "04_dino_swin-l": {
     "model_cfg": "custom/configs/models/dino/dino-5scale_swin-l.py",
     "ckpt": "checkpoints/dino-5scale_swin-l_8xb2-36e_coco-5486e051.pth",
-    "data_cfg": "custom/configs/datasets/base.py",
+    "data_cfg": "custom/configs/dataset.py",
     "data_dir": "../../data_hub/datasets",
     "train_ann": "experiments/04/annotation_train.json",
     "val_ann": "experiments/04/annotation_val.json",
