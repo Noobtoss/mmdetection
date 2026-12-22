@@ -1,4 +1,5 @@
 _base_ = 'faster-rcnn_custom.py'
+# _base_ = 'faster-rcnn.py'
 
 # Use matching backbone weights instead of the inherited R50 detector checkpoint.
 load_from = None

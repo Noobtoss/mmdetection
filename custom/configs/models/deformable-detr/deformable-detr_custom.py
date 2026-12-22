@@ -1,4 +1,4 @@
-_base_ = 'deformable-detr-refine-twostage_r50.py'
+_base_ = 'deformable-detr.py'
 
 cls_feat = '{{$MMDET_CLS_FEAT:None}}'
 cls_feat_loss = '{{$MMDET_CLS_FEAT_LOSS:sup_con_loss}}'

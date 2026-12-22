@@ -1,4 +1,4 @@
-_base_ = 'dino-5scale_swin-l.py'
+_base_ = 'dino.py'
 
 cls_feat = '{{$MMDET_CLS_FEAT:None}}'
 cls_feat_loss = '{{$MMDET_CLS_FEAT_LOSS:sup_con_loss}}'
