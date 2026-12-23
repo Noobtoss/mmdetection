@@ -25,3 +25,5 @@ visualizer = dict(
 default_hooks = dict(
     checkpoint=dict(type='CheckpointHook', interval=1, max_keep_ckpts=1),
 )
+
+custom_hooks = [dict(type='WandbModelParamsHook')]

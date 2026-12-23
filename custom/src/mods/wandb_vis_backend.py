@@ -1,8 +1,40 @@
+from functools import partial
 from typing import Optional, Union
 import torch
 import numpy as np
+from mmengine.analysis import FlopAnalyzer, parameter_count
+from mmengine.dist import master_only
+from mmengine.hooks import Hook
+from mmengine.model import is_model_wrapper
+from mmengine.registry import HOOKS, VISBACKENDS
 from mmengine.visualization import WandbVisBackend as _WandbVisBackend
-from mmengine.registry import VISBACKENDS
+
+
+@HOOKS.register_module(name=['WandbModelParamsHook', 'WandbModelMetricsHook'])
+class WandbModelParamsHook(Hook):
+    @master_only
+    @torch.no_grad()
+    def before_train(self, runner):
+        if runner.val_loop is None:
+            return
+
+        dataloader = runner.val_dataloader
+        batch = dataloader.collate_fn([dataloader.dataset[0]])
+        model = runner.model.module if is_model_wrapper(runner.model) else runner.model
+        training = model.training
+        forward = model.forward
+        model.eval()
+        data = model.data_preprocessor(batch, training=False)
+        model.forward = partial(forward, data_samples=data['data_samples'])
+        gflops = round(FlopAnalyzer(model, data['inputs']).total() / 1e9, 3)
+        model.forward = forward
+        model.train(training)
+
+        runner.logger.info(f"Estimated GFLOPs for input {tuple(data['inputs'].shape)}: {gflops}")
+        runner.visualizer.get_backend('WandbVisBackend').add_scalars({
+            'model/params': parameter_count(model)[''],
+            'model/gflops': gflops,
+        })
 
 
 @VISBACKENDS.register_module(force=True)
