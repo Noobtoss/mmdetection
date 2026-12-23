@@ -12,7 +12,7 @@ ALIASES = {
 VALUE_MAPPING = {}
 
 
-def tag(cfg):
+def tag_cfg(cfg):
     cfg.run_name = cfg.run_name  # Matches W&B since opts does not override run_name.
     cfg.model_name = Path(cfg.model_cfg).stem
     # cfg.dataset_name = Path(cfg.data_cfg).stem
@@ -101,5 +101,5 @@ def build_cfg(args):
     write_os_vars(args.opts, args)
     cfg = init_cfg(args)
     cfg = update_cfg(cfg, args.opts, args)
-    tag(cfg)
+    tag_cfg(cfg)
     return cfg
