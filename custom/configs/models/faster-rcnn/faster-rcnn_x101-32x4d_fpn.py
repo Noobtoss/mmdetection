@@ -1,4 +1,4 @@
-_base_ = 'faster-rcnn_custom.py'
+_base_ = 'faster-rcnn_mod.py'
 # _base_ = 'faster-rcnn.py'
 
 load_from = '{{fileDirname}}/../../../../checkpoints/faster_rcnn_x101_32x4d_fpn_mstrain_3x_coco_20210524_124151-16b9b260.pth'
