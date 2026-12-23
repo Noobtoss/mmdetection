@@ -5,6 +5,49 @@ _base_ = [
     '../../../../configs/_base_/default_runtime.py'
 ]
 
+# image size -----------------------------------------------------------------------------------------------------------
+
+imgsz = '{{$MMDET_IMGSZ:default}}'
+
+if imgsz == 'default':
+    train_pipeline = [
+        dict(type='LoadImageFromFile', backend_args=_base_.backend_args),
+        dict(type='LoadAnnotations', with_bbox=True),
+        dict(type='Resize', scale=(1333, 800), keep_ratio=True),
+        dict(type='RandomFlip', prob=0.5),
+        dict(type='PackDetInputs')
+    ]
+    test_pipeline = [
+        dict(type='LoadImageFromFile', backend_args=_base_.backend_args),
+        dict(type='Resize', scale=(1333, 800), keep_ratio=True),
+        # If you don't have a gt annotation, delete the pipeline
+        dict(type='LoadAnnotations', with_bbox=True),
+        dict(
+            type='PackDetInputs',
+            meta_keys=('img_id', 'img_path', 'ori_shape', 'img_shape',
+                       'scale_factor'))
+    ]
+elif imgsz == 'half':
+    train_pipeline = [
+        dict(type='LoadImageFromFile', backend_args=_base_.backend_args),
+        dict(type='LoadAnnotations', with_bbox=True),
+        dict(type='Resize', scale=(667, 400), keep_ratio=True),
+        dict(type='RandomFlip', prob=0.5),
+        dict(type='PackDetInputs')
+    ]
+    test_pipeline = [
+        dict(type='LoadImageFromFile', backend_args=_base_.backend_args),
+        dict(type='Resize', scale=(667, 400), keep_ratio=True),
+        # If you don't have a gt annotation, delete the pipeline
+        dict(type='LoadAnnotations', with_bbox=True),
+        dict(
+            type='PackDetInputs',
+            meta_keys=('img_id', 'img_path', 'ori_shape', 'img_shape',
+                       'scale_factor'))
+    ]
+else:
+    raise KeyError(imgsz)
+
 # train ----------------------------------------------------------------------------------------------------------------
 
 max_epochs = int('{{$MMDET_MAX_EPOCHS:100}}')
@@ -52,5 +95,8 @@ model = dict(
 )
 
 train_dataloader = dict(
-    batch_size = 2 # 4
+    batch_size=2,  # 4
+    dataset=dict(pipeline=train_pipeline),
 )
+val_dataloader = dict(dataset=dict(pipeline=test_pipeline))
+test_dataloader = val_dataloader

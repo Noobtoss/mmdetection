@@ -25,7 +25,7 @@ def write_os_vars(opts, args=None):
         'cls_feat_loss', 'cls_feat', 'cls_feat_proj_head',
         'class_weights',
         'data_dir', 'ann_file_train', 'ann_file_val', 'ann_file_test',
-        'max_epochs',
+        'max_epochs', 'imgsz',
         'run_name', 'wandb_project',
     }
     updates = {

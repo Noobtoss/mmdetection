@@ -22,6 +22,7 @@ DEFAULT_ARGS = {
               "wandb_project", "runs-mmdetection",
               "cls_feat", None,
               "class_weights", "class_sim_matrix",
+              "imgsz", "half"
               ]
     ),
     "detr": Namespace(
