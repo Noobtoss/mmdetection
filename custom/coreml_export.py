@@ -6,6 +6,7 @@ from argparse import Namespace
 
 from mmdeploy.apis import torch2torchscript
 from mmdeploy.apis.utils import to_backend
+from mmengine.config import Config
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / 'src'))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -14,10 +15,10 @@ from src.coreml.coreml_deploy_config import coreml_deploy_config
 from src.coreml.coreml_model import build_model
 
 DEFAULT_ARGS = Namespace(
-    exp_dir="../results/faster-rcnn/07Demo",
+    # exp_dir="../results/faster-rcnn/07Demo",
     # exp_dir="../results/detr/07Demo_detr",
     # exp_dir="../results/deformable-detr/07Demo_defdetr",
-    # exp_dir="../results/dino/07Demo_dino",
+    exp_dir="../results/dino/07Demo_dino",
     opts=[]
 )
 
@@ -52,11 +53,22 @@ def main():
     resolve_exp(args)
     root = Path(__file__).resolve().parents[1]
     ckpt = Path(args.ckpt)
-    deploy_cfg = coreml_deploy_config()
+    model_cfg = Config.fromfile(args.cfg_file)
+    imgsz = model_cfg.get('imgsz', 'default')
+    if imgsz not in (None, 'None', 'default', 'half'):
+        raise KeyError(imgsz)
+
+    if model_cfg.model.type == 'FasterRCNN':
+        input_shape = (672, 416) if imgsz == 'half' else (1344, 800)
+        # Reduce the number of RPN proposals to 300 to speed up inference
+        model_cfg.model.test_cfg.rpn.max_per_img = 300
+    else:
+        input_shape = (667, 400) if imgsz == 'half' else (1333, 800)
+    deploy_cfg = coreml_deploy_config(input_shape)
 
     torch2torchscript(
         str(root / 'demo/demo.jpg'), str(ckpt.parent), ckpt.with_suffix('.pt').name,
-        deploy_cfg, args.cfg_file, str(ckpt), device='cpu')
+        deploy_cfg, model_cfg, str(ckpt), device='cpu')
     models = to_backend(
         'coreml', [str(ckpt.parent / ckpt.with_suffix('.pt').name)], work_dir=str(ckpt.parent),
         deploy_cfg=deploy_cfg, device='cpu')
